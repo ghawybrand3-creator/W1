@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المحاضرات - منصة الأستاذ سامح الفار</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { background: #0f172a; min-height: 100vh; padding: 15px; }
+    .container { max-width: 600px; margin: 0 auto; }
+    .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .back-btn { background: #334155; color: #f1f5f9; border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: background 0.2s; }
+    .back-btn:hover { background: #475569; }
+    .page-title { color: #f1f5f9; font-size: 1.2rem; font-weight: 800; }
+    .lecture-card { background: #1e293b; border-radius: 12px; margin-bottom: 12px; overflow: hidden; border: 1px solid #334155; }
+    .lecture-card.completed { border-color: #10b981; }
+    .lecture-header { padding: 15px; cursor: pointer; display: flex; flex-direction: column; gap: 12px; }
+    .lecture-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .lecture-info { flex: 1; text-align: right; }
+    .lecture-info h2 { color: #f1f5f9; font-size: 1.1rem; font-weight: 700; margin-bottom: 5px; }
+    .lecture-info p { color: #94a3b8; font-size: 0.78rem; line-height: 1.6; }
+    .lecture-number { width: 45px; height: 45px; background: #6366f1; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 800; color: white; flex-shrink: 0; }
+    .lecture-card.completed .lecture-number { background: #10b981; }
+    .lecture-bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .status-badge { padding: 5px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
+    .status-badge.completed { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .status-badge.locked { background: rgba(71, 85, 105, 0.3); color: #94a3b8; }
+    .status-badge.active { background: rgba(99, 102, 241, 0.15); color: #818cf8; }
+    .toggle-btn { width: 35px; height: 35px; background: #334155; border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.9rem; transition: transform 0.3s; }
+    .lecture-card.open .toggle-btn { transform: rotate(180deg); }
+    .lecture-content { display: none; padding: 0 15px 15px; }
+    .lecture-card.open .lecture-content { display: block; }
+    .section { background: #1e293b; border-radius: 10px; margin-bottom: 10px; border: 1px solid #334155; }
+    .section-header { padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 10px; }
+    .section-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.9rem; color: #f1f5f9; flex: 1; }
+    .section-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .section-icon.video { background: #f59e0b; }
+    .section-icon.homework { background: #3b82f6; }
+    .section-icon.exam { background: #ef4444; }
+    .section-right { display: flex; align-items: center; gap: 8px; }
+    .section-status { font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 5px; }
+    .status-done { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .status-pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .section-toggle { width: 30px; height: 30px; background: #334155; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.85rem; transition: transform 0.3s; }
+    .section.open .section-toggle { transform: rotate(180deg); }
+    .section-body { padding: 12px 15px; display: none; border-top: 1px solid #334155; }
+    .section.open .section-body { display: block; }
+    .item-row { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #0f172a; border-radius: 8px; }
+    .item-title { font-size: 0.85rem; font-weight: 600; color: #e2e8f0; display: flex; align-items: center; gap: 8px; text-align: right; }
+    .item-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+    .item-icon.video { background: rgba(245, 158, 11, 0.2); }
+    .item-icon.homework { background: rgba(59, 130, 246, 0.2); }
+    .item-icon.exam { background: rgba(239, 68, 68, 0.2); }
+    .action-btn { padding: 10px 15px; border: none; border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; color: white; width: 100%; text-align: center; }
+    .btn-video { background: #f59e0b; }
+    .btn-homework { background: #3b82f6; }
+    .btn-exam { background: #ef4444; }
+    .btn:disabled { background: #475569 !important; cursor: not-allowed; opacity: 0.5; }
+    .warning-msg { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); color: #fbbf24; padding: 10px 12px; border-radius: 8px; margin-top: 10px; font-size: 0.8rem; font-weight: 600; display: none; }
+    .warning-msg.show { display: block; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); z-index: 9999; display: none; justify-content: center; align-items: center; padding: 20px; }
+    .modal-overlay.active { display: flex; animation: fadeIn 0.2s; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-box { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 25px; max-width: 380px; width: 100%; text-align: center; animation: slideUp 0.3s; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-icon { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 15px; }
+    .modal-icon.warning { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .modal-icon.info { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .modal-title { color: #f1f5f9; font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+    .modal-message { color: #94a3b8; font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px; }
+    .modal-message strong { color: #f1f5f9; display: block; margin-top: 8px; font-size: 0.85rem; background: #0f172a; padding: 8px 12px; border-radius: 8px; direction: ltr; }
+    .modal-buttons { display: flex; gap: 10px; }
+    .modal-btn { flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: all 0.2s; font-family: 'Cairo', sans-serif; }
+    .modal-btn.cancel { background: #334155; color: #94a3b8; }
+    .modal-btn.cancel:hover { background: #475569; }
+    .modal-btn.confirm { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; }
+    .modal-btn.confirm:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4); }
+    @media (min-width: 769px) { body { padding: 20px; } .container { max-width: 700px; } .lecture-header { padding: 18px; } .lecture-info h2 { font-size: 1.2rem; } .lecture-info p { font-size: 0.85rem; } .lecture-number { width: 50px; height: 50px; font-size: 1.4rem; } .section-header { padding: 14px 18px; } .section-body { padding: 15px 18px; } .item-row { padding: 14px; } .item-title { font-size: 0.9rem; } }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="top-header">
+    <a href="#" class="back-btn" onclick="goBack(); return false;">→ رجوع</a>
+    <div class="page-title">محتوى الكورس (الشهر الأول)</div>
+    <div style="width: 70px;"></div>
+  </div>
+  <div id="lecturesContainer"></div>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-icon" id="modalIcon">️</div>
+    <div class="modal-title" id="modalTitle">تأكيد</div>
+    <div class="modal-message" id="modalMessage">هل أنت متأكد؟</div>
+    <div class="modal-buttons">
+      <button class="modal-btn cancel" onclick="closeModal()">إلغاء</button>
+      <button class="modal-btn confirm" id="modalConfirmBtn" onclick="modalConfirm()">تأكيد</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function goBack() {
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.location.href = 'home.html';
+  }
+}
+
+const LECTURES = [
+  { id: 1, title: 'المحاضرة الأولى', topics: 'نحو: أسلوب الاستثناء بـ«إلا» | الأدب في العصر العباسي | قصة: الفصل التاسع', videoTitle: 'مشاهدة المحاضرة الأولى', homeworkFile: 'صفحات الواجب_المحاضرة الأولى.pdf', examTitle: 'امتحان المحاضرة الأولى' },
+  { id: 2, title: 'المحاضرة الثانية', topics: 'نحو: المستثنى بـ (غير وسوى) | نصوص: البيت وطن | قصة: الفصل العاشر', videoTitle: 'مشاهدة المحاضرة الثانية', homeworkFile: 'صفحات الواجب_المحاضرة الثانية.pdf', examTitle: 'امتحان المحاضرة الثانية' },
+  { id: 3, title: 'المحاضرة الثالثة', topics: 'نحو: العدد | نصوص: قصيدة البردة | قصة: الفصل الحادي عشر', videoTitle: 'مشاهدة المحاضرة الثالثة', homeworkFile: 'صفحات الواجب_المحاضرة الثالثة.pdf', examTitle: 'امتحان المحاضرة الثالثة' },
+  { id: 4, title: 'المحاضرة الرابعة', topics: 'نحو: التمييز | نصوص: قصيدة كادني المعلم | قصة: الفصل الثاني عشر', videoTitle: 'مشاهدة المحاضرة الرابعة', homeworkFile: 'صفحات الواجب_المحاضرة الرابعة.pdf', examTitle: 'امتحان المحاضرة الرابعة' },
+  { id: 5, title: 'المحاضرة الخامسة', topics: 'نحو: إعمال اسم الفاعل | نصوص: قصيدة أنا البحر | قصة: الفصل الثالث عشر', videoTitle: 'مشاهدة المحاضرة الخامسة', homeworkFile: 'صفحات الواجب_المحاضرة الخامسة.pdf', examTitle: 'امتحان المحاضرة الخامسة' },
+  { id: 6, title: 'المحاضرة السادسة', topics: 'مراجعة شاملة | امتحان تجريبي', videoTitle: 'مشاهدة المحاضرة السادسة', homeworkFile: 'صفحات الواجب_المحاضرة السادسة.pdf', examTitle: 'الامتحان النهائي' }
+];
+
+// ===== التعديل الجذري: ربط التقدم بكود الطالب =====
+function getProgress() {
+  const currentUser = localStorage.getItem('currentUser');
+  return JSON.parse(localStorage.getItem('lectureProgress_' + currentUser) || '{}');
+}
+
+function isLectureUnlocked(lectureId) {
+  if (lectureId === 1) return true;
+  const progress = getProgress();
+  const prevLecture = lectureId - 1;
+  return progress[`homework_${prevLecture}`] && progress[`exam_${prevLecture}`];
+}
+
+function renderLectures() {
+  const container = document.getElementById('lecturesContainer');
+  const progress = getProgress();
+  
+  container.innerHTML = LECTURES.map(lecture => {
+    const unlocked = isLectureUnlocked(lecture.id);
+    const isCompleted = progress[`homework_${lecture.id}`] && progress[`exam_${lecture.id}`];
+    
+    let statusClass = '';
+    let statusBadge = '';
+    
+    if (isCompleted) {
+      statusClass = 'completed';
+      statusBadge = '<span class="status-badge completed">✓ مكتملة</span>';
+    } else if (!unlocked) {
+      statusClass = 'locked';
+      statusBadge = '<span class="status-badge locked">مقفلة</span>';
+    } else {
+      statusClass = 'active';
+      statusBadge = '<span class="status-badge active">متاحة</span>';
+    }
+    
+    return `
+      <div class="lecture-card ${statusClass}" id="lecture-${lecture.id}">
+        <div class="lecture-header" onclick="toggleLecture(${lecture.id})">
+          <div class="lecture-top">
+            <div class="lecture-info">
+              <h2>${lecture.title}</h2>
+              <p>${lecture.topics}</p>
+            </div>
+            <div class="lecture-number">${isCompleted ? '✓' : lecture.id}</div>
+          </div>
+          <div class="lecture-bottom">
+            ${statusBadge}
+            <button class="toggle-btn">▼</button>
+          </div>
+        </div>
+        
+        <div class="lecture-content">
+          ${!unlocked ? '<div class="warning-msg show">⚠️ يجب إكمال الواجب والامتحان للمحاضرة السابقة</div>' : ''}
+          
+          <div class="section" id="section-video-${lecture.id}">
+            <div class="section-header" onclick="toggleSection('video', ${lecture.id})">
+              <div class="section-title">
+                <div class="section-icon video">📺</div>
+                <span>جزء الشرح والتدريبات</span>
+              </div>
+              <div class="section-toggle">▼</div>
+            </div>
+            <div class="section-body">
+              <div class="item-row">
+                <div class="item-title">
+                  <div class="item-icon video">📹</div>
+                  <span>${lecture.videoTitle}</span>
+                </div>
+                <button class="action-btn btn-video" onclick="openVideo(${lecture.id})" ${!unlocked ? 'disabled' : ''}>▶ مشاهدة المحاضرة</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="section" id="section-homework-${lecture.id}">
+            <div class="section-header" onclick="toggleSection('homework', ${lecture.id})">
+              <div class="section-title">
+                <div class="section-icon homework">📝</div>
+                <span>تسليم الواجب</span>
+              </div>
+              <div class="section-right">
+                ${progress[`homework_${lecture.id}`] ? '<span class="section-status status-done">✓ تم</span>' : '<span class="section-status status-pending">لم يُسلم</span>'}
+                <div class="section-toggle">▼</div>
+              </div>
+            </div>
+            <div class="section-body">
+              <div class="item-row">
+                <div class="item-title">
+                  <div class="item-icon homework"></div>
+                  <span>${lecture.homeworkFile}</span>
+                </div>
+                <button class="action-btn btn-homework" onclick="confirmHomework(${lecture.id})" ${!unlocked ? 'disabled' : ''}> حل الواجب</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="section" id="section-exam-${lecture.id}">
+            <div class="section-header" onclick="toggleSection('exam', ${lecture.id})">
+              <div class="section-title">
+                <div class="section-icon exam">📝</div>
+                <span>الامتحان</span>
+              </div>
+              <div class="section-right">
+                ${progress[`exam_${lecture.id}`] ? '<span class="section-status status-done">✓ تم</span>' : '<span class="section-status status-pending">لم يُؤدّى</span>'}
+                <div class="section-toggle">▼</div>
+              </div>
+            </div>
+            <div class="section-body">
+              <div class="item-row">
+                <div class="item-title">
+                  <div class="item-icon exam">📝</div>
+                  <span>${lecture.examTitle}</span>
+                </div>
+                <button class="action-btn btn-exam" onclick="confirmExam(${lecture.id})" ${(!unlocked || !progress[`homework_${lecture.id}`]) ? 'disabled' : ''}>🚀 بدأ الامتحان</button>
+              </div>
+              ${!progress[`homework_${lecture.id}`] && unlocked ? '<div class="warning-msg show"> يجب تسليم الواجب أولاً</div>' : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleLecture(id) {
+  const card = document.getElementById(`lecture-${id}`);
+  if (!isLectureUnlocked(id)) {
+    alert('⚠️ يجب إكمال الواجب والامتحان للمحاضرة السابقة أولاً');
+    return;
+  }
+  card.classList.toggle('open');
+}
+
+function toggleSection(type, lectureId) {
+  document.getElementById(`section-${type}-${lectureId}`).classList.toggle('open');
+}
+
+let modalCallback = null;
+
+function showModal(icon, title, message, onConfirm) {
+  document.getElementById('modalIcon').className = 'modal-icon ' + icon;
+  document.getElementById('modalIcon').textContent = icon === 'warning' ? '⚠️' : 'ℹ️';
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMessage').innerHTML = message;
+  modalCallback = onConfirm;
+  document.getElementById('confirmModal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('confirmModal').classList.remove('active');
+  modalCallback = null;
+}
+
+function modalConfirm() {
+  if (modalCallback) modalCallback();
+  closeModal();
+}
+
+document.getElementById('confirmModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+function openVideo(id) { window.location.href = `محاضرة${id}.html`; }
+
+function confirmHomework(id) {
+  const lecture = LECTURES.find(l => l.id === id);
+  showModal('warning', 'تأكيد حل الواجب', `هل أنت متأكد من أنك عايز تحل واجب <strong>${lecture.title}</strong>?<br><strong>الصفحة: واجب${id}.html</strong>`, () => { window.location.href = `واجب${id}.html`; });
+}
+
+function confirmExam(id) {
+  const progress = getProgress();
+  if (!progress[`homework_${id}`]) {
+    showModal('warning', 'تنبيه', '⚠️ يجب تسليم الواجب أولاً قبل الدخول للامتحان', null);
+    return;
+  }
+  const lecture = LECTURES.find(l => l.id === id);
+  showModal('warning', 'تأكيد بدء الامتحان', `هل أنت متأكد من أنك عايز تبدأ امتحان <strong>${lecture.title}</strong>?<br><strong>الصفحة: امتحان${id}.html</strong>`, () => { window.location.href = `امتحان${id}.html`; });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const currentUser = localStorage.getItem('currentUser');
+  if (!currentUser) { window.location.href = 'index.html'; return; }
+  
+  const userData = JSON.parse(localStorage.getItem(currentUser));
+  if (!userData) { localStorage.removeItem('currentUser'); window.location.href = 'index.html'; return; }
+  
+  if (localStorage.getItem('subscribed_month1_' + currentUser) !== 'true') {
+    window.location.href = 'كورس2.html';
+    return;
+  }
+  
+  renderLectures();
+});
+</script>
+
+</body>
+</html>
